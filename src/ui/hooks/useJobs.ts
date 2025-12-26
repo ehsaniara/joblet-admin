@@ -104,7 +104,8 @@ export const useJobs = (): UseJobsReturn => {
         try {
             const response = await apiService.executeJob(request);
             await fetchJobs(false); // Refresh job list without loading indicator
-            return response.jobId;
+            // The proto returns jobUuid, but we also check jobId for backwards compatibility
+            return response.jobUuid || response.jobId || '';
         } catch (err) {
             throw new Error(err instanceof Error ? err.message : 'Failed to execute job');
         }

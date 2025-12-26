@@ -85,8 +85,8 @@ class APIService {
         return this.request<any>(`/jobs/${jobId}/status`);
     }
 
-    async executeJob(request: JobExecuteRequest): Promise<{ jobId: string }> {
-        return this.request<{ jobId: string }>('/jobs/execute', {
+    async executeJob(request: JobExecuteRequest): Promise<{ jobUuid?: string; jobId?: string }> {
+        return this.request<{ jobUuid?: string; jobId?: string }>('/jobs/execute', {
             method: 'POST',
             body: JSON.stringify({...request, node: this.currentNode}),
         });

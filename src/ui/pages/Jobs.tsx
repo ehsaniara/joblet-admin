@@ -70,10 +70,12 @@ const Jobs: React.FC = () => {
         canceling: false
     });
 
-    const handleJobCreated = () => {
+    const handleJobCreated = (jobId: string) => {
         setShowCreateJob(false);
         // Immediately refresh the jobs list to show the new job
         refreshJobs();
+        // Open the job details dialog for the newly created job
+        setSelectedJobId(jobId);
     };
 
     const handleCloseCreateJob = () => {
