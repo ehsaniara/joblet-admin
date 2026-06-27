@@ -77,37 +77,37 @@ class APIService {
         return this.request<Job[]>('/jobs');
     }
 
-    async getJob(jobId: string): Promise<Job> {
-        return this.request<Job>(`/jobs/${jobId}`);
+    async getJob(jobUuid: string): Promise<Job> {
+        return this.request<Job>(`/jobs/${jobUuid}`);
     }
 
-    async getJobStatus(jobId: string): Promise<any> {
-        return this.request<any>(`/jobs/${jobId}/status`);
+    async getJobStatus(jobUuid: string): Promise<any> {
+        return this.request<any>(`/jobs/${jobUuid}/status`);
     }
 
-    async executeJob(request: JobExecuteRequest): Promise<{ jobUuid?: string; jobId?: string }> {
-        return this.request<{ jobUuid?: string; jobId?: string }>('/jobs/execute', {
+    async executeJob(request: JobExecuteRequest): Promise<{ jobUuid: string }> {
+        return this.request<{ jobUuid: string }>('/jobs/execute', {
             method: 'POST',
             body: JSON.stringify({...request, node: this.currentNode}),
         });
     }
 
-    async stopJob(jobId: string): Promise<void> {
-        await this.request(`/jobs/${jobId}/stop`, {
+    async stopJob(jobUuid: string): Promise<void> {
+        await this.request(`/jobs/${jobUuid}/stop`, {
             method: 'POST',
             body: JSON.stringify({node: this.currentNode}),
         });
     }
 
-    async cancelJob(jobId: string): Promise<void> {
-        await this.request(`/jobs/${jobId}/cancel`, {
+    async cancelJob(jobUuid: string): Promise<void> {
+        await this.request(`/jobs/${jobUuid}/cancel`, {
             method: 'POST',
             body: JSON.stringify({node: this.currentNode}),
         });
     }
 
-    async deleteJob(jobId: string): Promise<void> {
-        await this.request(`/jobs/${jobId}?node=${this.currentNode}`, {
+    async deleteJob(jobUuid: string): Promise<void> {
+        await this.request(`/jobs/${jobUuid}?node=${this.currentNode}`, {
             method: 'DELETE',
         });
     }
@@ -118,12 +118,12 @@ class APIService {
         });
     }
 
-    async getJobLogs(jobId: string): Promise<{ logs: string[] }> {
-        return this.request<{ logs: string[] }>(`/jobs/${jobId}/logs`);
+    async getJobLogs(jobUuid: string): Promise<{ logs: string[] }> {
+        return this.request<{ logs: string[] }>(`/jobs/${jobUuid}/logs`);
     }
 
-    async getJobMetrics(jobId: string, watch = false): Promise<any[]> {
-        const url = watch ? `/jobs/${jobId}/metrics?watch=true` : `/jobs/${jobId}/metrics`;
+    async getJobMetrics(jobUuid: string, watch = false): Promise<any[]> {
+        const url = watch ? `/jobs/${jobUuid}/metrics?watch=true` : `/jobs/${jobUuid}/metrics`;
         return this.request<any[]>(url);
     }
 

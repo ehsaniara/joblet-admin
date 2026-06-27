@@ -2,7 +2,7 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {useApi} from './useApi';
 
 interface MetricPoint {
-    jobId: string;
+    jobUuid: string;
     timestamp: number;
     sampleIntervalSeconds: number;
     cpu: {
@@ -37,7 +37,7 @@ interface UseMetricsStreamReturn {
     clearMetrics: () => void;
 }
 
-export const useMetricsStream = (jobId: string | null): UseMetricsStreamReturn => {
+export const useMetricsStream = (jobUuid: string | null): UseMetricsStreamReturn => {
     const [metrics, setMetrics] = useState<MetricPoint[]>([]);
     const [connected, setConnected] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export const useMetricsStream = (jobId: string | null): UseMetricsStreamReturn =
     }, []);
 
     useEffect(() => {
-        if (!jobId) {
+        if (!jobUuid) {
             setConnected(false);
             setMetrics([]);
             return;
@@ -58,7 +58,7 @@ export const useMetricsStream = (jobId: string | null): UseMetricsStreamReturn =
         // Build WebSocket URL with node parameter
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const host = window.location.host;
-        const wsUrl = `${protocol}//${host}/ws/metrics/${jobId}?node=${encodeURIComponent(selectedNode)}`;
+        const wsUrl = `${protocol}//${host}/ws/metrics/${jobUuid}?node=${encodeURIComponent(selectedNode)}`;
 
         const ws = new WebSocket(wsUrl);
         wsRef.current = ws;
@@ -101,7 +101,7 @@ export const useMetricsStream = (jobId: string | null): UseMetricsStreamReturn =
                 wsRef.current = null;
             }
         };
-    }, [jobId, selectedNode]);
+    }, [jobUuid, selectedNode]);
 
     return {
         metrics,

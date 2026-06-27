@@ -3,19 +3,19 @@ import {Activity, Terminal, Globe, ArrowUpRight, ArrowDownLeft, Send, Download, 
 import {useTelemetryStream, TelemetryEvent, TelemetryEventType} from '../../hooks/useTelemetryStream';
 
 interface JobActivityProps {
-    jobId: string;
+    jobUuid: string;
 }
 
 type FilterType = 'all' | 'EXEC' | 'NET' | 'ACCEPT' | 'SEND' | 'RECV' | 'MMAP' | 'MPROTECT';
 
-export const JobActivity: React.FC<JobActivityProps> = ({jobId}) => {
+export const JobActivity: React.FC<JobActivityProps> = ({jobUuid}) => {
     const [autoScroll, setAutoScroll] = useState(true);
     const [filter, setFilter] = useState<FilterType>('all');
     const containerRef = useRef<HTMLDivElement>(null);
 
     const MAX_EVENTS = 1000;
     const {events, connected, error, clearEvents, totalEventsReceived} = useTelemetryStream(
-        jobId,
+        jobUuid,
         ['EXEC', 'NET', 'ACCEPT', 'SEND', 'RECV', 'MMAP', 'MPROTECT'],
         MAX_EVENTS
     );
@@ -440,7 +440,7 @@ export const JobActivity: React.FC<JobActivityProps> = ({jobId}) => {
                         CLI Command Reference
                     </label>
                     <pre className="bg-gray-900 text-green-400 p-3 rounded-md text-sm overflow-x-auto font-mono">
-rnx job telematics {jobId}
+rnx job telematics {jobUuid}
                     </pre>
                     <p className="text-gray-500 mt-2 text-xs">
                         Stream telematics events for this job. Add <code className="text-yellow-400 bg-gray-900 px-1 rounded">--types=exec,net</code> to filter event types.

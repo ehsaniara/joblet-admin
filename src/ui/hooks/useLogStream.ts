@@ -18,7 +18,7 @@ interface UseLogStreamReturn {
 // Maximum number of messages to track for deduplication to prevent unbounded memory growth
 const MAX_DEDUP_SIZE = 1000;
 
-export const useLogStream = (jobId: string | null): UseLogStreamReturn => {
+export const useLogStream = (jobUuid: string | null): UseLogStreamReturn => {
     const [logs, setLogs] = useState<LogEntry[]>([]);
     const [connected, setConnected] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
@@ -50,7 +50,7 @@ export const useLogStream = (jobId: string | null): UseLogStreamReturn => {
     }, []);
 
     useEffect(() => {
-        if (!jobId) {
+        if (!jobUuid) {
             setConnected(false);
             setLogs([]);
             seenMessages.current.clear();
@@ -67,13 +67,13 @@ export const useLogStream = (jobId: string | null): UseLogStreamReturn => {
             wsRef.current.close();
         }
 
-        const wsUrl = `ws://${window.location.host}/ws/logs/${jobId}?node=${encodeURIComponent(selectedNode)}`;
+        const wsUrl = `ws://${window.location.host}/ws/logs/${jobUuid}?node=${encodeURIComponent(selectedNode)}`;
         console.log(`Opening WebSocket connection to: ${wsUrl}`);
         const ws = new WebSocket(wsUrl);
         wsRef.current = ws;
 
         ws.onopen = () => {
-            console.log(`WebSocket connected for job: ${jobId}`);
+            console.log(`WebSocket connected for job: ${jobUuid}`);
             setConnected(true);
             setError(null);
         };
@@ -164,24 +164,24 @@ export const useLogStream = (jobId: string | null): UseLogStreamReturn => {
         };
 
         ws.onerror = () => {
-            console.error(`WebSocket error for job: ${jobId}`);
+            console.error(`WebSocket error for job: ${jobUuid}`);
             setError('WebSocket connection error');
         };
 
         ws.onclose = () => {
-            console.log(`WebSocket closed for job: ${jobId}`);
+            console.log(`WebSocket closed for job: ${jobUuid}`);
             setConnected(false);
         };
 
         return () => {
-            console.log(`Cleaning up WebSocket for job: ${jobId}`);
+            console.log(`Cleaning up WebSocket for job: ${jobUuid}`);
             mountedRef.current = false;
             if (ws.readyState !== WebSocket.CLOSED && ws.readyState !== WebSocket.CLOSING) {
                 ws.close();
             }
             wsRef.current = null;
         };
-    }, [jobId, selectedNode, formatTime, addToSeenMessages]);
+    }, [jobUuid, selectedNode, formatTime, addToSeenMessages]);
 
     return {logs, connected, error, clearLogs};
 };

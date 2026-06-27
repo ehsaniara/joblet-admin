@@ -129,8 +129,10 @@ Example workflows are in [`examples/workflows/`](examples/workflows/).
 
 ## Architecture
 
-```
-Browser ←→ joblet-admin (HTTP/WebSocket) ←→ Joblet Server (gRPC)
+```mermaid
+flowchart LR
+    A["Browser"] <-->|"HTTP/WebSocket"| B["joblet-admin"]
+    B <-->|"gRPC"| C["Joblet Server"]
 ```
 
 - **Frontend**: React + TypeScript + Vite

@@ -8,12 +8,12 @@ import {JobActivity} from '../JobActivity/JobActivity';
 import {useDateFormatter} from '../../hooks/useDateFormatter';
 
 interface JobDetailProps {
-    jobId: string;
+    jobUuid: string;
     onClose: () => void;
 }
 
 export const JobDetail: React.FC<JobDetailProps> = ({
-                                                        jobId,
+                                                        jobUuid,
                                                         onClose,
                                                     }) => {
     const {formatDateTime} = useDateFormatter();
@@ -23,13 +23,13 @@ export const JobDetail: React.FC<JobDetailProps> = ({
     const [autoScroll, setAutoScroll] = useState<boolean>(true);
     const logsContainerRef = useRef<HTMLDivElement>(null);
 
-    const {logs, connected, error: logError, clearLogs} = useLogStream(jobId);
+    const {logs, connected, error: logError, clearLogs} = useLogStream(jobUuid);
 
     useEffect(() => {
-        if (jobId) {
+        if (jobUuid) {
             void fetchJobDetails();
         }
-    }, [jobId]);
+    }, [jobUuid]);
 
     useEffect(() => {
         if (autoScroll && logsContainerRef.current) {
@@ -40,7 +40,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
     const fetchJobDetails = async () => {
         setJobLoading(true);
         try {
-            const jobData = await apiService.getJobStatus(jobId);
+            const jobData = await apiService.getJobStatus(jobUuid);
             setSelectedJob(jobData);
         } catch (error) {
             console.error('Failed to fetch job details:', error);
@@ -194,7 +194,7 @@ export const JobDetail: React.FC<JobDetailProps> = ({
                 className="relative top-16 mx-auto p-5 border w-11/12 max-w-[90vw] min-h-[80vh] shadow-lg rounded-md bg-white dark:bg-gray-800">
                 <div className="flex items-center justify-between pb-3 border-b">
                     <h3 className="text-lg font-medium text-gray-900 dark:text-white">
-                        Job Details - {jobId}
+                        Job Details - {jobUuid}
                     </h3>
                     <button
                         onClick={onClose}
@@ -528,12 +528,12 @@ export const JobDetail: React.FC<JobDetailProps> = ({
 
                     {/* Metrics Tab */}
                     {activeTab === 'metrics' && (
-                        <JobMetrics jobId={jobId}/>
+                        <JobMetrics jobUuid={jobUuid}/>
                     )}
 
                     {/* Telematics Tab - eBPF Events */}
                     {activeTab === 'telematics' && (
-                        <JobActivity jobId={jobId}/>
+                        <JobActivity jobUuid={jobUuid}/>
                     )}
                 </div>
             </div>

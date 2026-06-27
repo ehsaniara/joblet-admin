@@ -30,18 +30,18 @@ const Jobs: React.FC = () => {
     const runningJobs = jobs.filter(job => job.status === 'RUNNING').length;
     const completedJobs = jobs.filter(job => job.status === 'COMPLETED').length;
     const failedJobs = jobs.filter(job => job.status === 'FAILED').length;
-    const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
-    const [stoppingJobId, setStoppingJobId] = useState<string | null>(null);
-    const [cancelingJobId, setCancelingJobId] = useState<string | null>(null);
-    const [deletingJobId, setDeletingJobId] = useState<string | null>(null);
+    const [selectedJobUuid, setSelectedJobUuid] = useState<string | null>(null);
+    const [stoppingJobUuid, setStoppingJobUuid] = useState<string | null>(null);
+    const [cancelingJobUuid, setCancelingJobUuid] = useState<string | null>(null);
+    const [deletingJobUuid, setDeletingJobUuid] = useState<string | null>(null);
     const [showCreateJob, setShowCreateJob] = useState<boolean>(false);
     const [stopJobConfirm, setStopJobConfirm] = useState<{
         show: boolean;
-        jobId: string;
+        jobUuid: string;
         stopping: boolean;
     }>({
         show: false,
-        jobId: '',
+        jobUuid: '',
         stopping: false
     });
     const [deleteAllConfirm, setDeleteAllConfirm] = useState<{
@@ -53,29 +53,29 @@ const Jobs: React.FC = () => {
     });
     const [deleteJobConfirm, setDeleteJobConfirm] = useState<{
         show: boolean;
-        jobId: string;
+        jobUuid: string;
         deleting: boolean;
     }>({
         show: false,
-        jobId: '',
+        jobUuid: '',
         deleting: false
     });
     const [cancelJobConfirm, setCancelJobConfirm] = useState<{
         show: boolean;
-        jobId: string;
+        jobUuid: string;
         canceling: boolean;
     }>({
         show: false,
-        jobId: '',
+        jobUuid: '',
         canceling: false
     });
 
-    const handleJobCreated = (jobId: string) => {
+    const handleJobCreated = (jobUuid: string) => {
         setShowCreateJob(false);
         // Immediately refresh the jobs list to show the new job
         refreshJobs();
         // Open the job details dialog for the newly created job
-        setSelectedJobId(jobId);
+        setSelectedJobUuid(jobUuid);
     };
 
     const handleCloseCreateJob = () => {
@@ -139,37 +139,37 @@ const Jobs: React.FC = () => {
         return parts.join(' ');
     };
 
-    const handleViewJob = (jobId: string) => {
-        if (!jobId) {
-            console.warn('Cannot view job: job ID is undefined');
+    const handleViewJob = (jobUuid: string) => {
+        if (!jobUuid) {
+            console.warn('Cannot view job: job UUID is undefined');
             return;
         }
-        setSelectedJobId(jobId);
+        setSelectedJobUuid(jobUuid);
     };
 
-    const handleStopJob = (jobId: string) => {
-        setStopJobConfirm({show: true, jobId, stopping: false});
+    const handleStopJob = (jobUuid: string) => {
+        setStopJobConfirm({show: true, jobUuid, stopping: false});
     };
 
     const confirmStopJob = async () => {
-        if (!stopJobConfirm.jobId) return;
+        if (!stopJobConfirm.jobUuid) return;
 
         setStopJobConfirm(prev => ({...prev, stopping: true}));
-        setStoppingJobId(stopJobConfirm.jobId);
+        setStoppingJobUuid(stopJobConfirm.jobUuid);
         try {
-            await stopJob(stopJobConfirm.jobId);
-            setStopJobConfirm({show: false, jobId: '', stopping: false});
+            await stopJob(stopJobConfirm.jobUuid);
+            setStopJobConfirm({show: false, jobUuid: '', stopping: false});
         } catch (error) {
             console.error('Failed to stop job:', error);
             alert('Failed to stop job: ' + (error instanceof Error ? error.message : 'Unknown error'));
             setStopJobConfirm(prev => ({...prev, stopping: false}));
         } finally {
-            setStoppingJobId(null);
+            setStoppingJobUuid(null);
         }
     };
 
     const cancelStopJob = () => {
-        setStopJobConfirm({show: false, jobId: '', stopping: false});
+        setStopJobConfirm({show: false, jobUuid: '', stopping: false});
     };
 
     const handleDeleteAllJobs = () => {
@@ -192,64 +192,64 @@ const Jobs: React.FC = () => {
         setDeleteAllConfirm({show: false, deleting: false});
     };
 
-    const handleDeleteJob = (jobId: string) => {
-        setDeleteJobConfirm({show: true, jobId, deleting: false});
+    const handleDeleteJob = (jobUuid: string) => {
+        setDeleteJobConfirm({show: true, jobUuid, deleting: false});
     };
 
     const confirmDeleteJob = async () => {
-        if (!deleteJobConfirm.jobId) return;
+        if (!deleteJobConfirm.jobUuid) return;
 
         setDeleteJobConfirm(prev => ({...prev, deleting: true}));
-        setDeletingJobId(deleteJobConfirm.jobId);
+        setDeletingJobUuid(deleteJobConfirm.jobUuid);
         try {
-            await deleteJob(deleteJobConfirm.jobId);
-            setDeleteJobConfirm({show: false, jobId: '', deleting: false});
+            await deleteJob(deleteJobConfirm.jobUuid);
+            setDeleteJobConfirm({show: false, jobUuid: '', deleting: false});
         } catch (error) {
             console.error('Failed to delete job:', error);
             alert('Failed to delete job: ' + (error instanceof Error ? error.message : 'Unknown error'));
             setDeleteJobConfirm(prev => ({...prev, deleting: false}));
         } finally {
-            setDeletingJobId(null);
+            setDeletingJobUuid(null);
         }
     };
 
     const cancelDeleteJob = () => {
-        setDeleteJobConfirm({show: false, jobId: '', deleting: false});
+        setDeleteJobConfirm({show: false, jobUuid: '', deleting: false});
     };
 
-    const handleCancelJob = (jobId: string) => {
-        setCancelJobConfirm({show: true, jobId, canceling: false});
+    const handleCancelJob = (jobUuid: string) => {
+        setCancelJobConfirm({show: true, jobUuid, canceling: false});
     };
 
     const confirmCancelJob = async () => {
-        if (!cancelJobConfirm.jobId) return;
+        if (!cancelJobConfirm.jobUuid) return;
 
         setCancelJobConfirm(prev => ({...prev, canceling: true}));
-        setCancelingJobId(cancelJobConfirm.jobId);
+        setCancelingJobUuid(cancelJobConfirm.jobUuid);
         try {
-            await cancelJob(cancelJobConfirm.jobId);
-            setCancelJobConfirm({show: false, jobId: '', canceling: false});
+            await cancelJob(cancelJobConfirm.jobUuid);
+            setCancelJobConfirm({show: false, jobUuid: '', canceling: false});
         } catch (error) {
             console.error('Failed to cancel job:', error);
             alert('Failed to cancel job: ' + (error instanceof Error ? error.message : 'Unknown error'));
             setCancelJobConfirm(prev => ({...prev, canceling: false}));
         } finally {
-            setCancelingJobId(null);
+            setCancelingJobUuid(null);
         }
     };
 
     const cancelCancelJob = () => {
-        setCancelJobConfirm({show: false, jobId: '', canceling: false});
+        setCancelJobConfirm({show: false, jobUuid: '', canceling: false});
     };
 
     const handleCloseModal = () => {
-        setSelectedJobId(null);
+        setSelectedJobUuid(null);
     };
 
     // Handle escape key to close modal
     useEffect(() => {
         const handleEscapeKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape' && selectedJobId) {
+            if (event.key === 'Escape' && selectedJobUuid) {
                 handleCloseModal();
             }
         };
@@ -258,7 +258,7 @@ const Jobs: React.FC = () => {
         return () => {
             document.removeEventListener('keydown', handleEscapeKey);
         };
-    }, [selectedJobId]);
+    }, [selectedJobUuid]);
 
     // Handle escape key to close create job dialog
     useEffect(() => {
@@ -473,9 +473,9 @@ const Jobs: React.FC = () => {
                                                     {job.status === 'RUNNING' && (
                                                         <button
                                                             onClick={() => handleStopJob(job.id)}
-                                                            disabled={stoppingJobId === job.id}
+                                                            disabled={stoppingJobUuid === job.id}
                                                             className="text-red-600 hover:text-red-900 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                            title={stoppingJobId === job.id ? "Stopping..." : "Stop Job"}
+                                                            title={stoppingJobUuid === job.id ? "Stopping..." : "Stop Job"}
                                                         >
                                                             <Square className="h-4 w-4"/>
                                                         </button>
@@ -483,9 +483,9 @@ const Jobs: React.FC = () => {
                                                     {job.status === 'SCHEDULED' && (
                                                         <button
                                                             onClick={() => handleCancelJob(job.id)}
-                                                            disabled={cancelingJobId === job.id}
+                                                            disabled={cancelingJobUuid === job.id}
                                                             className="text-orange-600 hover:text-orange-900 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                            title={cancelingJobId === job.id ? "Canceling..." : "Cancel Scheduled Job"}
+                                                            title={cancelingJobUuid === job.id ? "Canceling..." : "Cancel Scheduled Job"}
                                                         >
                                                             <XCircle className="h-4 w-4"/>
                                                         </button>
@@ -498,9 +498,9 @@ const Jobs: React.FC = () => {
                                                     {(job.status === 'COMPLETED' || job.status === 'FAILED' || job.status === 'STOPPED') && (
                                                         <button
                                                             onClick={() => handleDeleteJob(job.id)}
-                                                            disabled={deletingJobId === job.id}
+                                                            disabled={deletingJobUuid === job.id}
                                                             className="text-red-500 hover:text-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                            title={deletingJobId === job.id ? "Deleting..." : "Delete Job"}
+                                                            title={deletingJobUuid === job.id ? "Deleting..." : "Delete Job"}
                                                         >
                                                             <Trash2 className="h-4 w-4"/>
                                                         </button>
@@ -648,9 +648,9 @@ rnx job delete-all
             )}
 
             {/* Job Details Modal */}
-            {selectedJobId && (
+            {selectedJobUuid && (
                 <JobDetail
-                    jobId={selectedJobId}
+                    jobUuid={selectedJobUuid}
                     onClose={handleCloseModal}
                 />
             )}
@@ -677,7 +677,7 @@ rnx job delete-all
                             <div className="space-y-4">
                                 <div>
                                     <p className="text-gray-300 mb-2">
-                                        Are you sure you want to stop job "{stopJobConfirm.jobId}"?
+                                        Are you sure you want to stop job "{stopJobConfirm.jobUuid}"?
                                     </p>
                                     <p className="text-sm text-orange-400">
                                         This will terminate the running job immediately. Any unsaved work may be lost.
@@ -691,7 +691,7 @@ rnx job delete-all
                                     </label>
                                     <pre
                                         className="bg-gray-900 text-orange-400 p-4 rounded-md text-sm overflow-x-auto font-mono">
-{`rnx job stop ${stopJobConfirm.jobId}`}
+{`rnx job stop ${stopJobConfirm.jobUuid}`}
                                     </pre>
                                 </div>
                             </div>
@@ -853,7 +853,7 @@ rnx job delete-all
                             <div className="space-y-4">
                                 <div>
                                     <p className="text-gray-300 mb-2">
-                                        Are you sure you want to delete job "{deleteJobConfirm.jobId}"?
+                                        Are you sure you want to delete job "{deleteJobConfirm.jobUuid}"?
                                     </p>
                                     <p className="text-sm text-red-400">
                                         This will permanently delete the job including its logs and metadata.
@@ -870,7 +870,7 @@ rnx job delete-all
                                     </label>
                                     <pre
                                         className="bg-gray-900 text-red-400 p-4 rounded-md text-sm overflow-x-auto font-mono">
-{`rnx job delete ${deleteJobConfirm.jobId}`}
+{`rnx job delete ${deleteJobConfirm.jobUuid}`}
                                     </pre>
                                 </div>
                             </div>
@@ -929,7 +929,7 @@ rnx job delete-all
                             <div className="space-y-4">
                                 <div>
                                     <p className="text-gray-300 mb-2">
-                                        Are you sure you want to cancel scheduled job "{cancelJobConfirm.jobId}"?
+                                        Are you sure you want to cancel scheduled job "{cancelJobConfirm.jobUuid}"?
                                     </p>
                                     <p className="text-sm text-orange-400">
                                         This will prevent the scheduled job from running at its designated time. The job
@@ -944,7 +944,7 @@ rnx job delete-all
                                     </label>
                                     <pre
                                         className="bg-gray-900 text-orange-400 p-4 rounded-md text-sm overflow-x-auto font-mono">
-{`rnx job cancel ${cancelJobConfirm.jobId}`}
+{`rnx job cancel ${cancelJobConfirm.jobUuid}`}
                                     </pre>
                                 </div>
                             </div>

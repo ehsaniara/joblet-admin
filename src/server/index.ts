@@ -662,9 +662,9 @@ app.get('/api/jobs/:jobId/logs', async (req, res) => {
 });
 
 // Helper function to transform JobMetricsEvent to frontend format
-function transformMetricsEvent(event: any, jobId: string) {
+function transformMetricsEvent(event: any, jobUuid: string) {
     return {
-        jobId: event.job_id || jobId,
+        jobUuid: event.job_uuid || jobUuid,
         timestamp: event.timestamp ? Number(event.timestamp) / 1e9 : Date.now() / 1000,
         sampleIntervalSeconds: 5,
         type: 'metrics',
@@ -696,10 +696,10 @@ function transformMetricsEvent(event: any, jobId: string) {
 }
 
 // Helper function to transform TelematicsEvent to frontend format
-function transformTelematicsEvent(event: any, jobId: string) {
+function transformTelematicsEvent(event: any, jobUuid: string) {
     const eventType = mapEventType(event.type);
     const baseEvent = {
-        jobId: event.job_id || jobId,
+        jobUuid: event.job_uuid || jobUuid,
         timestamp: event.timestamp ? Number(event.timestamp) / 1e9 : Date.now() / 1000,
         type: eventType,
     };

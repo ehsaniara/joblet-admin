@@ -5,7 +5,7 @@ import {useNode} from '../contexts/NodeContext';
 export type TelemetryEventType = 'EXEC' | 'NET' | 'ACCEPT' | 'SEND' | 'RECV' | 'MMAP' | 'MPROTECT' | 'metrics';
 
 export interface TelemetryEvent {
-    jobId: string;
+    jobUuid: string;
     timestamp: number;
     type: TelemetryEventType;
     // Process execution event (EXEC - execve syscall)
@@ -113,7 +113,7 @@ interface UseTelemetryStreamResult {
 }
 
 export const useTelemetryStream = (
-    jobId: string | null,
+    jobUuid: string | null,
     types: string[] = ['EXEC', 'NET', 'ACCEPT', 'SEND', 'RECV', 'MMAP', 'MPROTECT'],
     maxEvents: number = DEFAULT_MAX_EVENTS
 ): UseTelemetryStreamResult => {
@@ -133,13 +133,13 @@ export const useTelemetryStream = (
     const typesKey = useMemo(() => types.sort().join(','), [types.join(',')]);
 
     useEffect(() => {
-        if (!jobId) {
+        if (!jobUuid) {
             return;
         }
 
         const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const wsHost = (import.meta as any).env?.VITE_WS_HOST || window.location.host;
-        const wsUrl = `${wsProtocol}//${wsHost}/ws/telematics/${jobId}?node=${selectedNode}&types=${typesKey}`;
+        const wsUrl = `${wsProtocol}//${wsHost}/ws/telematics/${jobUuid}?node=${selectedNode}&types=${typesKey}`;
 
         console.log('Connecting to telematics WebSocket:', wsUrl);
 
@@ -199,7 +199,7 @@ export const useTelemetryStream = (
                 wsRef.current = null;
             }
         };
-    }, [jobId, selectedNode, typesKey, maxEvents]);
+    }, [jobUuid, selectedNode, typesKey, maxEvents]);
 
     return {events, connected, error, clearEvents, totalEventsReceived};
 };

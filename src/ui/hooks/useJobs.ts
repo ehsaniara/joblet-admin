@@ -10,9 +10,9 @@ interface UseJobsReturn {
     error: string | null;
     refreshJobs: () => Promise<void>;
     executeJob: (request: JobExecuteRequest) => Promise<string>;
-    stopJob: (jobId: string) => Promise<void>;
-    cancelJob: (jobId: string) => Promise<void>;
-    deleteJob: (jobId: string) => Promise<void>;
+    stopJob: (jobUuid: string) => Promise<void>;
+    cancelJob: (jobUuid: string) => Promise<void>;
+    deleteJob: (jobUuid: string) => Promise<void>;
     deleteAllJobs: () => Promise<void>;
     // Pagination
     currentPage: number;
@@ -104,34 +104,33 @@ export const useJobs = (): UseJobsReturn => {
         try {
             const response = await apiService.executeJob(request);
             await fetchJobs(false); // Refresh job list without loading indicator
-            // The proto returns jobUuid, but we also check jobId for backwards compatibility
-            return response.jobUuid || response.jobId || '';
+            return response.jobUuid;
         } catch (err) {
             throw new Error(err instanceof Error ? err.message : 'Failed to execute job');
         }
     }, [fetchJobs]);
 
-    const stopJob = useCallback(async (jobId: string): Promise<void> => {
+    const stopJob = useCallback(async (jobUuid: string): Promise<void> => {
         try {
-            await apiService.stopJob(jobId);
+            await apiService.stopJob(jobUuid);
             await fetchJobs(false); // Refresh job list without loading indicator
         } catch (err) {
             throw new Error(err instanceof Error ? err.message : 'Failed to stop job');
         }
     }, [fetchJobs]);
 
-    const cancelJob = useCallback(async (jobId: string): Promise<void> => {
+    const cancelJob = useCallback(async (jobUuid: string): Promise<void> => {
         try {
-            await apiService.cancelJob(jobId);
+            await apiService.cancelJob(jobUuid);
             await fetchJobs(false); // Refresh job list without loading indicator
         } catch (err) {
             throw new Error(err instanceof Error ? err.message : 'Failed to cancel job');
         }
     }, [fetchJobs]);
 
-    const deleteJob = useCallback(async (jobId: string): Promise<void> => {
+    const deleteJob = useCallback(async (jobUuid: string): Promise<void> => {
         try {
-            await apiService.deleteJob(jobId);
+            await apiService.deleteJob(jobUuid);
             await fetchJobs(false); // Refresh job list without loading indicator
         } catch (err) {
             throw new Error(err instanceof Error ? err.message : 'Failed to delete job');

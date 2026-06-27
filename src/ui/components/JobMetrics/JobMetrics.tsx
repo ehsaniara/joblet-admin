@@ -6,11 +6,11 @@ import {Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, To
 import {useDateFormatter} from '../../hooks/useDateFormatter';
 
 interface JobMetricsProps {
-    jobId: string;
+    jobUuid: string;
 }
 
 interface MetricPoint {
-    jobId: string;
+    jobUuid: string;
     timestamp: number;
     sampleIntervalSeconds: number;
     cpu: {
@@ -38,9 +38,9 @@ interface MetricPoint {
     [key: string]: any;
 }
 
-export const JobMetrics: React.FC<JobMetricsProps> = ({jobId}) => {
+export const JobMetrics: React.FC<JobMetricsProps> = ({jobUuid}) => {
     const {formatTime} = useDateFormatter();
-    const {metrics, connected, error: streamError, clearMetrics} = useMetricsStream(jobId);
+    const {metrics, connected, error: streamError, clearMetrics} = useMetricsStream(jobUuid);
     const [fallbackMetrics, setFallbackMetrics] = useState<MetricPoint[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export const JobMetrics: React.FC<JobMetricsProps> = ({jobId}) => {
             setLoading(true);
             setError(null);
 
-            const metricsData = await apiService.getJobMetrics(jobId);
+            const metricsData = await apiService.getJobMetrics(jobUuid);
             setFallbackMetrics(metricsData || []);
             setUsingFallback(true);
         } catch (err) {
@@ -64,7 +64,7 @@ export const JobMetrics: React.FC<JobMetricsProps> = ({jobId}) => {
     };
 
     useEffect(() => {
-        // Clear previous metrics when jobId changes
+        // Clear previous metrics when jobUuid changes
         clearMetrics();
         setFallbackMetrics([]);
         setUsingFallback(false);
@@ -73,7 +73,7 @@ export const JobMetrics: React.FC<JobMetricsProps> = ({jobId}) => {
 
         // WebSocket will connect automatically via useMetricsStream
         // Fallback to HTTP only if WebSocket fails (handled in second useEffect)
-    }, [jobId, clearMetrics]);
+    }, [jobUuid, clearMetrics]);
 
     useEffect(() => {
         // Handle WebSocket connection and data
@@ -627,7 +627,7 @@ export const JobMetrics: React.FC<JobMetricsProps> = ({jobId}) => {
                             View real-time metrics
                         </label>
                         <pre className="bg-gray-900 text-green-400 p-3 rounded-md text-sm overflow-x-auto font-mono">
-rnx job metrics {jobId}
+rnx job metrics {jobUuid}
                         </pre>
                     </div>
                 </div>
