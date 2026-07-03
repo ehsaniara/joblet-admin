@@ -12,6 +12,20 @@ npm install
 npm run dev
 ```
 
+## Compatibility
+
+Match the bundled **proto major** to your Joblet server — proto v1.x and v2.x do
+**not** interoperate.
+
+| joblet-admin | joblet-proto | Joblet server (= RNX) |
+|---|---|---|
+| **v1.0.6+** (current) | **v2.x** | v5.0.2 – v5.6.11 |
+| v1.0.3 – v1.0.5 | v1.x | v4.5.0 – v5.0.1 |
+
+Latest stack: admin **v1.0.6** (proto v2.x) ↔ Joblet/RNX **v5.6.11**. See
+[COMPATIBILITY.md](COMPATIBILITY.md) for the full matrix and how `proto/.proto-version`
+is managed.
+
 ## 📚 Documentation
 
 Comprehensive guides to help you get started:
